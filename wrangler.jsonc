@@ -1,0 +1,6 @@
+{
+  // Workers Static Assets: Workerスクリプトなし、静的ファイルだけ配信（リクエスト無料・無制限）
+  "name": "numpre",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+}
