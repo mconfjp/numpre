@@ -26,6 +26,8 @@ jobs:
       contains(github.event.pull_request.labels.*.name, 'pdca:auto') &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    # 同じ PR で CI が重なっても、マージは1回だけ
+    concurrency: { group: "automerge-${{ github.event.pull_request.number }}", cancel-in-progress: false }
     permissions: { contents: write, pull-requests: write, actions: write }
     env:
       GH_TOKEN: ${{ github.token }}
@@ -48,6 +50,7 @@ jobs:
       - name: マージしてデプロイ
         if: steps.paths.outputs.protected != 'true'
         run: |
+          if [ "$(gh pr view "$PR" --json state -q .state)" != "OPEN" ]; then echo "マージ済み"; exit 0; fi
           gh pr merge "$PR" --squash --delete-branch
           # GITHUB_TOKEN でのマージは push イベントを起こさないので、デプロイを明示的に呼ぶ
           gh workflow run deploy.yml --ref main
