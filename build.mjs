@@ -99,6 +99,7 @@ function game({ h1, level = 'mid', puzzle = '', key, levelLinks = true, current 
 <div class="head"><h1>${h1}</h1><div class="stat"><span id="lvname"></span><span>⏱ <b id="time">0:00</b></span><span>ミス <b id="miss">0</b></span></div></div>
 ${lv}
 <div id="board" role="grid" aria-label="ナンプレの盤面"></div>
+<p id="hintbox" aria-live="polite"></p>
 <div class="tools">${btn('undo', '戻す')}${btn('erase', '消す')}${btn('memo', 'メモ', ' aria-pressed="false"')}${btn('hint', 'ヒント')}${btn('new', '新しく')}</div>
 <div class="pad" id="pad"></div>
 <p class="keys">マスを選んで数字をタップ。キーボードなら矢印と1〜9、0で消去、Mでメモ。</p>

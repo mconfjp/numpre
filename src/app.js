@@ -2,7 +2,7 @@
 //   data-level   : 新しく作る問題の難易度
 //   data-puzzle  : 決まった問題（今日の1問）。81文字、0は空き
 //   data-key     : 途中経過を保存するキー
-import { generate, solve, grade, PEERS, TECHNIQUES, LEVEL_NAMES, fromStr } from './sudoku.js';
+import { generate, solve, grade, nextHint, PEERS, TECHNIQUES, LEVEL_NAMES, fromStr } from './sudoku.js';
 
 const $ = id => document.getElementById(id);
 const root = $('game');
@@ -11,15 +11,16 @@ const KEY = 'numpre:' + (cfg.key || 'free');
 const fmt = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 const rc = i => [Math.floor(i / 9), i % 9];
 let S = null;
+let H = null; // 進行中のヒント（保存しない）
 
 function fresh(level) {
   let p;
   if (cfg.puzzle) { const giv = fromStr(cfg.puzzle); p = { givens: giv, solution: solve(giv), ...grade(giv) }; }
   else p = generate(level || cfg.level || 'mid');
   return { level: p.level, sol: p.solution, giv: p.givens, tech: p.techniques, val: p.givens.slice(),
-    notes: Array.from({ length: 81 }, () => []), sel: p.givens.indexOf(0), memo: false, miss: 0, t: 0, hist: [], done: false };
+    notes: Array.from({ length: 81 }, () => []), sel: p.givens.indexOf(0), memo: false, miss: 0, hints: 0, t: 0, hist: [], done: false };
 }
-function newGame() { S = fresh(); $('win').hidden = true; render(); save(); }
+function newGame() { S = fresh(); H = null; say(''); $('win').hidden = true; render(); save(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
   try {
@@ -36,27 +37,55 @@ function input(v) {
     if (S.val[i]) return; push();
     const n = S.notes[i], k = n.indexOf(v); k < 0 ? n.push(v) : n.splice(k, 1); n.sort();
   } else {
-    if (S.val[i] === v) return; push(); S.val[i] = v; S.notes[i] = [];
+    if (S.val[i] === v) return; push(); clearHint(); S.val[i] = v; S.notes[i] = [];
     if (v !== S.sol[i]) S.miss++;
     else PEERS[i].forEach(p => { const k = S.notes[p].indexOf(v); if (k >= 0) S.notes[p].splice(k, 1); });
   }
   render(i); check(); save();
 }
-function erase() { const i = S.sel; if (S.done || i < 0 || S.giv[i] || (!S.val[i] && !S.notes[i].length)) return; push(); S.val[i] = 0; S.notes[i] = []; render(); save(); }
-function undo() { const h = S.hist.pop(); if (!h || S.done) return; S.val = h.val; S.notes = h.notes; render(); save(); }
+function erase() { const i = S.sel; if (S.done || i < 0 || S.giv[i] || (!S.val[i] && !S.notes[i].length)) return; push(); clearHint(); S.val[i] = 0; S.notes[i] = []; render(); save(); }
+function undo() { const h = S.hist.pop(); if (!h || S.done) return; clearHint(); S.val = h.val; S.notes = h.notes; render(); save(); }
+// ヒントは3段階：①テクニック名と見る範囲 → ②マス → ③答え
+function clearHint() { H = null; say(''); }
+function say(text, link) {
+  const box = $('hintbox'); box.textContent = text;
+  if (link) { box.append(' '); const a = document.createElement('a'); a.href = link.href; a.textContent = link.text; box.append(a); }
+}
+function reveal(i) {
+  push(); H = null; S.val[i] = S.sol[i]; S.notes[i] = []; S.sel = i; S.hints++;
+  render(i); say(`ここは ${S.sol[i]} です。`); check(); save();
+}
 function hint() {
   if (S.done) return;
-  let i = S.sel;
-  if (i < 0 || S.giv[i] || S.val[i] === S.sol[i]) {
-    const e = [...Array(81).keys()].filter(k => S.val[k] !== S.sol[k]); if (!e.length) return;
-    i = e[Math.floor(Math.random() * e.length)];
+  const wrong = S.val.map((v, i) => v && v !== S.sol[i] ? i : -1).filter(i => i >= 0);
+  if (wrong.length) { H = { cells: { tgt: wrong } }; S.sel = wrong[0]; render(); say('赤いマスが間違っています。先に直しましょう。'); return; }
+  if (!H || !H.info) {
+    const info = nextHint(S.val);
+    if (!info) { // 上級の手筋が要る局面
+      const e = [...Array(81).keys()].filter(k => !S.val[k]);
+      if (e.length) reveal(e[Math.floor(Math.random() * e.length)]);
+      return;
+    }
+    const cells = info.pattern ? { key: info.pattern.keys, elim: info.pattern.elim } : { area: info.unit };
+    H = { info, stage: 1, cells };
+    render();
+    const link = info.page ? { href: `/kaikata/${info.page}/`, text: '解き方を見る' } : null;
+    say(info.pattern
+      ? `次の一手は「${info.name}」。青いマスの形から、斜線のマスにある ${info.pattern.digits.join('・')} の候補を消せます。すると次の数字が決まります。`
+      : `次の一手は「${info.name}」。青い範囲を見てみましょう。`, link);
+    return;
   }
-  push(); S.val[i] = S.sol[i]; S.notes[i] = []; S.sel = i; render(i); check(); save();
+  if (H.stage === 1) {
+    H.stage = 2; H.cells.tgt = [H.info.place[0]]; S.sel = H.info.place[0];
+    render(); say('このマスに入る数字を考えてみましょう。もう一度押すと答えを表示します。');
+    return;
+  }
+  const i = H.info.place[0]; H = null; reveal(i);
 }
 function check() {
   if (!S.val.every((v, i) => v === S.sol[i])) return;
   S.done = true; save();
-  $('wmsg').textContent = `タイム ${fmt(S.t)}・ミス ${S.miss}回`;
+  $('wmsg').textContent = `タイム ${fmt(S.t)}・ミス ${S.miss}回・ヒント ${S.hints || 0}回`;
   const t = (S.tech || []).map(id => TECHNIQUES[id]).filter(Boolean);
   const box = $('wtech'); box.textContent = '';
   if (t.length) {
@@ -79,8 +108,9 @@ function render(pop) {
     const cl = ['c'];
     if (!S.giv[i] && v) cl.push('u');
     if (v && v !== S.sol[i]) cl.push('bad');
-    if (i === sel) cl.push('sel'); else if (sv && v === sv) cl.push('same'); else if (pr.has(i)) cl.push('peer');
+    if (i === sel) cl.push('sel'); else if (!H && sv && v === sv) cl.push('same'); else if (!H && pr.has(i)) cl.push('peer');
     if (i === pop) cl.push('pop');
+    if (H && H.cells) for (const k of ['area', 'key', 'elim', 'tgt']) if (H.cells[k]?.includes(i)) cl.push(k);
     const [r, c] = rc(i);
     const inner = v ? v : S.notes[i].length ? `<span class="n">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<i>${S.notes[i].includes(k) ? k : ''}</i>`).join('')}</span>` : '';
     return `<button class="${cl.join(' ')}" data-i="${i}" role="gridcell" aria-label="${r + 1}行${c + 1}列 ${v || '空き'}">${inner}</button>`;
