@@ -45,6 +45,41 @@ function input(v) {
 }
 function erase() { const i = S.sel; if (S.done || i < 0 || S.giv[i] || (!S.val[i] && !S.notes[i].length)) return; push(); clearHint(); S.val[i] = 0; S.notes[i] = []; render(); save(); }
 function undo() { const h = S.hist.pop(); if (!h || S.done) return; clearHint(); S.val = h.val; S.notes = h.notes; render(); save(); }
+// ---- 記録（端末の中だけ） ----
+const STATS = 'numpre:stats';
+const loadStats = () => { try { return JSON.parse(localStorage.getItem(STATS)) || {}; } catch (e) { return {}; } };
+const saveStats = st => { try { localStorage.setItem(STATS, JSON.stringify(st)); } catch (e) {} };
+const localDate = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const dailyDate = () => (cfg.key || '').startsWith('daily-') ? cfg.key.slice(6) : null;
+function streakOf(days) {
+  // 今日（まだなら昨日）から遡って、続けてクリアした日数
+  const d = new Date(); if (!days[localDate(d)]) d.setDate(d.getDate() - 1);
+  let n = 0; while (days[localDate(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function record() {
+  const st = loadStats();
+  st.levels ||= {}; const L = st.levels[S.level] ||= { solved: 0, best: null };
+  L.solved++;
+  const newBest = L.best == null || S.t < L.best; if (newBest) L.best = S.t;
+  let streak = 0; const dd = dailyDate();
+  if (dd) { st.daily ||= {}; st.daily[dd] = { t: S.t, miss: S.miss, hints: S.hints || 0 }; streak = streakOf(st.daily); }
+  saveStats(st);
+  return { L, newBest, streak };
+}
+function shareText(streak) {
+  const dd = dailyDate(), lv = LEVEL_NAMES[S.level] || '', res = `${fmt(S.t)}・ミス${S.miss}・ヒント${S.hints || 0}`;
+  return dd
+    ? `ナンプレ 今日の1問 ${dd.replace(/-/g, '/')}（${lv}）\n${res}${streak > 1 ? `\n${streak}日連続` : ''}\n${location.origin}/daily/${dd}/`
+    : `ナンプレ ${lv}をクリア\n${res}\n${location.origin}/${S.level}/`;
+}
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (e2) {} t.remove(); }
+  btn.textContent = 'コピーしました';
+  setTimeout(() => { btn.textContent = '結果をコピー'; }, 2000);
+}
+
 // ヒントは3段階：①テクニック名と見る範囲 → ②マス → ③答え
 function clearHint() { H = null; say(''); }
 function say(text, link) {
@@ -86,6 +121,11 @@ function check() {
   if (!S.val.every((v, i) => v === S.sol[i])) return;
   S.done = true; save();
   $('wmsg').textContent = `タイム ${fmt(S.t)}・ミス ${S.miss}回・ヒント ${S.hints || 0}回`;
+  const r = record();
+  const rec = [`${LEVEL_NAMES[S.level]}のベスト ${fmt(r.L.best)}${r.newBest && r.L.solved > 1 ? '（更新！）' : ''}`, `クリア ${r.L.solved}回`];
+  if (r.streak) rec.push(`今日の1問 ${r.streak}日連続`);
+  $('wrec').replaceChildren(...rec.map(x => { const sp = document.createElement('span'); sp.textContent = x; return sp; }));
+  $('share').onclick = () => copy(shareText(r.streak), $('share'));
   const t = (S.tech || []).map(id => TECHNIQUES[id]).filter(Boolean);
   const box = $('wtech'); box.textContent = '';
   if (t.length) {

@@ -104,7 +104,7 @@ ${lv}
 <div class="pad" id="pad"></div>
 <p class="keys">マスを選んで数字をタップ。キーボードなら矢印と1〜9、0で消去、Mでメモ。</p>
 </section>
-<div id="win" role="dialog" aria-modal="true" aria-labelledby="wt" hidden><div><h2 id="wt">クリア！</h2><p id="wmsg"></p><div id="wtech"></div><button id="again">${puzzle ? '閉じる' : '次の問題へ'}</button></div></div>
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="wt" hidden><div><h2 id="wt">クリア！</h2><p id="wmsg"></p><p id="wrec"></p><div id="wtech"></div><div class="wbtn"><button id="share" class="sub">結果をコピー</button><button id="again">${puzzle ? '閉じる' : '次の問題へ'}</button></div></div></div>
 <script type="module" src="/app.js"></script>`;
 }
 const techList = ids => ids.map(id => TECHNIQUES[id]).map(t => t.page ? `<a href="/kaikata/${t.page}/">${t.name}</a>` : t.name).join('、');
@@ -166,7 +166,7 @@ const dayBody = (d, p, isHub) => {
   const i = days.indexOf(d), prev = days[i - 1], next = days[i + 1];
   return game({ h1: isHub ? '今日の1問' : `${jpDate(d).replace(/（.）/, '')}の1問`, puzzle: toStr(p.givens), key: 'daily-' + d, levelLinks: false }) + `
 <section class="prose">
-<p><span class="tag">${LEVEL_NAMES[p.level]}</span> ${jpDate(d)}の問題。ヒント数 ${p.givens.filter(Boolean).length}。</p>
+<p><span class="tag">${LEVEL_NAMES[p.level]}</span> ${jpDate(d)}の問題。最初から入っている数字は ${p.givens.filter(Boolean).length}個。</p>
 <p>この問題で要るテクニック：${techList(p.techniques)}</p>
 <p class="meta">曜日で難易度が変わります（月火＝かんたん、水木＝ふつう、金土＝むずい、日＝鬼）。毎日0時に新しい問題になります。</p>
 <nav class="pager" aria-label="前後の日">${prev ? `<a href="/daily/${prev}/">← ${jpDate(prev)}</a>` : '<span></span>'}${next ? `<a href="/daily/${next}/">${jpDate(next)} →</a>` : '<span></span>'}</nav>

@@ -64,6 +64,11 @@ h1{font-size:clamp(26px,6vw,40px);line-height:1.1;margin:0;font-weight:900}
 #wtech ul{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 #wtech li{background:var(--peer);border-radius:999px;padding:2px 12px;font-size:14px}
 #win button{min-height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700}
+#win button.sub{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.wbtn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#wrec{font-size:14px}
+#wrec span{white-space:nowrap}
+#wrec span+span::before{content:'・'}
 
 /* 読み物 */
 .prose{max-width:680px;margin:0 auto;padding:8px 16px}
