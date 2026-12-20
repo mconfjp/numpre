@@ -27,5 +27,7 @@
 
 ## 人間の判断待ち（Claude は着手しない）
 
+- [ ] DNS 移行して `numpre.mconf.jp` を付けたら、wrangler.jsonc に `"workers_dev": false` を入れて workers.dev の URL を閉じる（保護パスなので needs-review）
+
 - [ ] 収益化：Amazon アソシエイト（ナンプレ本のリンク）、Ko-fi などの投げ銭。広告は当面入れない方針
 - [ ] Cloudflare のアクセス数（Web Analytics はスクリプトが要るので不可。DNS 移行後にゾーンの解析が使えるか確認）
