@@ -3,7 +3,7 @@
 //   BUILD_DATE 例: 2026-12-20               未設定なら日本時間の今日
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { daily, dailyLevel, TECHNIQUES, LEVELS, LEVEL_NAMES, toStr } from './src/sudoku.js';
+import { daily, dailyLevel, generate, TECHNIQUES, LEVELS, LEVEL_NAMES, toStr } from './src/sudoku.js';
 
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const INDEX = !!SITE;
@@ -51,8 +51,8 @@ const articles = readdirSync('content/kaikata').filter(f => f.endsWith('.html'))
 
 // ---- ひな形 ----
 const NAV = [['/', 'あそぶ'], ['/daily/', '今日の1問'], ['/kaikata/', '解き方']];
-function layout({ path, title, description, body, jsonld = [], noindex = false, ogType = 'website' }) {
-  const url = SITE + path;
+function layout({ path, title, description, body, jsonld = [], noindex = false, ogType = 'website', canonical = path }) {
+  const url = SITE + canonical;
   const robots = !INDEX || noindex ? '<meta name="robots" content="noindex">\n' : '';
   const canon = INDEX ? `<link rel="canonical" href="${esc(url)}">\n` : '';
   const og = INDEX ? `<meta property="og:url" content="${esc(url)}">\n<meta property="og:image" content="${SITE}/og.png">\n` : '';
@@ -93,12 +93,15 @@ const ICON = {
   new: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
 };
 const btn = (id, label, extra = '') => `<button id="${id}"${extra}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[id]}</svg>${label}</button>`;
-function game({ h1, level = 'mid', puzzle = '', key, levelLinks = true, current = '' }) {
-  const lv = levelLinks ? `<nav class="lv" aria-label="難易度">${LEVELS.map(l => `<a href="/${l}/"${current === l ? ' aria-current="page"' : ''}>${LEVEL_NAMES[l]}</a>`).join('')}</nav>` : '';
-  return `<section id="game" data-level="${level}" data-key="${esc(key)}"${puzzle ? ` data-puzzle="${puzzle}"` : ''}>
+// 初回表示用の問題をビルド時に作って埋め込む（読み込み時に問題を作らない）
+const firstPuzzle = l => { const p = generate(l, `first-${l}-${TODAY}`); return { first: toStr(p.givens), lv: p.level, tech: p.techniques }; };
+function game({ h1, level = 'mid', puzzle = '', key, levelLinks = true, current = '', first = '', lv = '', tech = [] }) {
+  const nav = levelLinks ? `<nav class="lv" aria-label="難易度">${LEVELS.map(l => `<a href="/${l}/"${current === l ? ' aria-current="page"' : ''}>${LEVEL_NAMES[l]}</a>`).join('')}</nav>` : '';
+  const data = (puzzle ? ` data-puzzle="${puzzle}"` : '') + (first ? ` data-first="${first}"` : '') + (lv ? ` data-lv="${lv}" data-tech="${tech.join(',')}"` : '');
+  return `<section id="game" data-level="${level}" data-key="${esc(key)}"${data}>
 <div class="head"><h1>${h1}</h1><div class="stat"><span id="lvname"></span><span>⏱ <b id="time">0:00</b></span><span>ミス <b id="miss">0</b></span></div></div>
-${lv}
-<div id="board" role="grid" aria-label="ナンプレの盤面"></div>
+${nav}
+<div id="board" role="group" aria-label="ナンプレの盤面"></div>
 <p id="hintbox" aria-live="polite"></p>
 <div class="tools">${btn('undo', '戻す')}${btn('erase', '消す')}${btn('memo', 'メモ', ' aria-pressed="false"')}${btn('hint', 'ヒント')}${btn('new', '新しく')}</div>
 <div class="pad" id="pad"></div>
@@ -129,7 +132,7 @@ write('/', layout({
   path: '/', title: 'ナンプレ（数独）無料｜広告なしで遊べる・オフライン対応',
   description: '広告なし・登録なしで遊べる無料のナンプレ（数独）。4段階の難易度、メモ入力、ヒント、今日の1問。問題は人の解き方で難易度を判定しています。',
   jsonld: [app, { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, inLanguage: 'ja', ...(INDEX ? { url: SITE + '/' } : {}) }],
-  body: game({ h1: 'ナンプレ', key: 'free-mid', current: 'mid' }) + `
+  body: game({ h1: 'ナンプレ', key: 'free-mid', current: 'mid', ...firstPuzzle('mid') }) + `
 <section class="prose">
 <h2>広告なしで、解くことだけに集中できるナンプレ</h2>
 <p>このサイトには広告も解析タグもありません。盤面の上に何かがかぶさることも、クリアのたびに動画が流れることもありません。途中経過はあなたの端末の中だけに保存されます。</p>
@@ -151,7 +154,7 @@ for (const l of LEVELS) {
     path: `/${l}/`, title: `ナンプレ ${info.t}｜無料・広告なし`,
     description: `${info.d} 広告なし・登録なしで何問でも無料で遊べます。`,
     jsonld: [app, crumbs([['ナンプレ', '/'], [info.t, `/${l}/`]])],
-    body: game({ h1: `ナンプレ ${LEVEL_NAMES[l]}`, level: l, key: 'free-' + l, current: l }) + `
+    body: game({ h1: `ナンプレ ${LEVEL_NAMES[l]}`, level: l, key: 'free-' + l, current: l, ...firstPuzzle(l) }) + `
 <section class="prose">
 <h2>${info.t}の問題について</h2>
 <p>${info.d}</p>
@@ -164,7 +167,7 @@ for (const l of LEVELS) {
 // 今日の1問（日付ごとの固定ページ）
 const dayBody = (d, p, isHub) => {
   const i = days.indexOf(d), prev = days[i - 1], next = days[i + 1];
-  return game({ h1: isHub ? '今日の1問' : `${jpDate(d).replace(/（.）/, '')}の1問`, puzzle: toStr(p.givens), key: 'daily-' + d, levelLinks: false }) + `
+  return game({ h1: isHub ? '今日の1問' : `${jpDate(d).replace(/（.）/, '')}の1問`, puzzle: toStr(p.givens), lv: p.level, tech: p.techniques, key: 'daily-' + d, levelLinks: false }) + `
 <section class="prose">
 <p><span class="tag">${LEVEL_NAMES[p.level]}</span> ${jpDate(d)}の問題。最初から入っている数字は ${p.givens.filter(Boolean).length}個。</p>
 <p>この問題で要るテクニック：${techList(p.techniques)}</p>
@@ -180,7 +183,8 @@ for (const d of days) {
     description: `${jpDate(d)}の「今日の1問」。難易度は${LEVEL_NAMES[p.level]}、使うテクニックは${p.techniques.map(t => TECHNIQUES[t].name).join('・')}。広告なしで遊べます。`,
     jsonld: [crumbs([['ナンプレ', '/'], ['今日の1問', '/daily/'], [jpDate(d), `/daily/${d}/`]])],
     body: dayBody(d, p, false),
-  }), { lastmod: d });
+    canonical: d === TODAY ? '/daily/' : `/daily/${d}/`, // 今日の分は /daily/ と同じ中身なので一本化
+  }), { lastmod: d, sitemap: d !== TODAY });
 }
 write('/daily/', layout({
   path: '/daily/', title: '今日の1問｜毎日更新のナンプレ（広告なし）',
