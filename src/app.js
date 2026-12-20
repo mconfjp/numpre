@@ -13,10 +13,14 @@ const rc = i => [Math.floor(i / 9), i % 9];
 let S = null;
 let H = null; // 進行中のヒント（保存しない）
 
-function fresh(level) {
+// first=true のときは、ページに埋め込んだ問題を使う（読み込み時に問題を作らないので速い）
+function fresh(first) {
   let p;
-  if (cfg.puzzle) { const giv = fromStr(cfg.puzzle); p = { givens: giv, solution: solve(giv), ...grade(giv) }; }
-  else p = generate(level || cfg.level || 'mid');
+  const fixed = cfg.puzzle || (first && cfg.first);
+  if (fixed) {
+    const giv = fromStr(fixed);
+    p = { givens: giv, solution: solve(giv), level: cfg.lv || cfg.level, techniques: (cfg.tech || '').split(',').filter(Boolean) };
+  } else p = generate(cfg.level || 'mid');
   return { level: p.level, sol: p.solution, giv: p.givens, tech: p.techniques, val: p.givens.slice(),
     notes: Array.from({ length: 81 }, () => []), sel: p.givens.indexOf(0), memo: false, miss: 0, hints: 0, t: 0, hist: [], done: false };
 }
@@ -153,7 +157,7 @@ function render(pop) {
     if (H && H.cells) for (const k of ['area', 'key', 'elim', 'tgt']) if (H.cells[k]?.includes(i)) cl.push(k);
     const [r, c] = rc(i);
     const inner = v ? v : S.notes[i].length ? `<span class="n">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<i>${S.notes[i].includes(k) ? k : ''}</i>`).join('')}</span>` : '';
-    return `<button class="${cl.join(' ')}" data-i="${i}" role="gridcell" aria-label="${r + 1}行${c + 1}列 ${v || '空き'}">${inner}</button>`;
+    return `<button class="${cl.join(' ')}" data-i="${i}" aria-label="${r + 1}行${c + 1}列 ${v || '空き'}">${inner}</button>`;
   }).join('');
   const cnt = Array(10).fill(0); S.val.forEach((v, i) => { if (v && v === S.sol[i]) cnt[v]++; });
   $('pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button data-v="${k}" ${cnt[k] >= 9 ? 'disabled' : ''}>${k}<small>${9 - cnt[k]}</small></button>`).join('');
@@ -185,6 +189,6 @@ addEventListener('keydown', e => {
 });
 setInterval(() => { if (S && !S.done && !document.hidden) { S.t++; $('time').textContent = fmt(S.t); if (S.t % 5 === 0) save(); } }, 1000);
 
-S = load() || fresh();
+S = load() || fresh(true);
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
