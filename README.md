@@ -46,4 +46,5 @@ npx serve dist              # ローカルで見る
 3. **Search Console**：プロパティを作って sitemap（`/sitemap.xml`）を送信。
    Google Cloud でサービスアカウントを作り、Search Console API を有効化、鍵JSONを Secrets の `GSC_SA_JSON` に、
    プロパティ名を Variables の `GSC_SITE`（例 `sc-domain:mconf.jp`）に。サービスアカウントのメールを Search Console のユーザー（制限付き）に追加。
-4. **自動マージ**：Settings → Actions → General → Workflow permissions を「Read and write」にする。ラベル `pdca:auto` と `needs-review` を作る。
+
+ラベル（`pdca:auto` / `needs-review`）は最初の push で Actions `setup` が作る。各ワークフローは必要な権限を自分で宣言しているので、リポジトリの Actions 権限設定を変える必要はない。

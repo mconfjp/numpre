@@ -1,0 +1,17 @@
+name: setup
+# PDCA で使うラベルを用意する（何度実行しても同じ）。
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/setup.yml']
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - run: |
+          gh label create "pdca:auto" --color 2da44e --description "CIが通れば自動マージ" --force
+          gh label create "needs-review" --color e2452b --description "人のレビューが要る" --force
