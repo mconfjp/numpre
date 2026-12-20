@@ -34,17 +34,11 @@ function miniBoard(attrs, caption) {
   if (cells.length !== 81) throw new Error('mini board needs 81 cells: ' + caption);
   const cls = {}; for (const k of ['k', 't', 'x']) (a[k] || '').split(/\s+/).filter(Boolean).forEach(r => { cls[ref(r)] = k; });
   const cand = {}; (a.cand || '').split(/\s+/).filter(Boolean).forEach(p => { const [r, d] = p.split(':'); cand[ref(r)] = d; });
-  let rows = '';
-  for (let r = 0; r < 9; r++) {
-    rows += '<tr>';
-    for (let c = 0; c < 9; c++) {
-      const i = r * 9 + c, ch = cells[i];
-      const inner = ch !== '.' && ch !== '0' ? ch : cand[i] ? `<small>${esc(cand[i])}</small>` : '';
-      rows += `<td${cls[i] ? ` class="${cls[i]}"` : ''}>${inner}</td>`;
-    }
-    rows += '</tr>';
-  }
-  return `<figure class="mini"><table aria-label="${esc(caption)}">${rows}</table><figcaption>${caption}</figcaption></figure>`;
+  const spans = cells.map((ch, i) => {
+    const inner = ch !== '.' && ch !== '0' ? ch : cand[i] ? `<small>${esc(cand[i])}</small>` : '';
+    return `<span${cls[i] ? ` class="${cls[i]}"` : ''}>${inner}</span>`;
+  }).join('');
+  return `<figure class="mini"><div class="g" role="img" aria-label="${esc(caption)}">${spans}</div><figcaption>${caption}</figcaption></figure>`;
 }
 const articles = readdirSync('content/kaikata').filter(f => f.endsWith('.html')).map(f => {
   const src = readFileSync(join('content/kaikata', f), 'utf8');

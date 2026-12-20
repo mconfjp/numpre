@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://numpre.mconf.jp/sitemap.xml

@@ -26,7 +26,7 @@ h1{font-size:clamp(26px,6vw,40px);line-height:1.1;margin:0;font-weight:900}
 .lv{display:flex;gap:6px;margin-bottom:12px}
 .lv a{flex:1;min-height:44px;display:grid;place-items:center;border:2px solid var(--line);border-radius:10px;font-weight:700;color:var(--ink);text-decoration:none}
 .lv a[aria-current=page]{background:var(--ink);color:var(--bg)}
-#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));aspect-ratio:1;border:3px solid var(--line);border-radius:6px;overflow:hidden;background:var(--cell);user-select:none;touch-action:manipulation}
+#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));aspect-ratio:1;border:3px solid var(--line);border-radius:6px;overflow:hidden;background:var(--cell);user-select:none;touch-action:manipulation}
 .c{position:relative;display:grid;place-items:center;border:0;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);background:var(--cell);font-size:clamp(20px,6.4vw,32px);font-weight:700;padding:0}
 .c:nth-child(9n){border-right:0}.c:nth-child(n+73){border-bottom:0}
 .c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2px solid var(--line)}
@@ -76,11 +76,12 @@ h1{font-size:clamp(26px,6vw,40px);line-height:1.1;margin:0;font-weight:900}
 
 /* 解説図（小さな盤面） */
 figure.mini{margin:20px 0}
-.mini table{border-collapse:collapse;border:3px solid var(--line);background:var(--cell);width:min(100%,360px);aspect-ratio:1;table-layout:fixed}
-.mini td{border:1px solid var(--thin);text-align:center;font-weight:700;font-size:clamp(14px,4vw,20px);padding:0;position:relative}
-.mini td:nth-child(3n){border-right:2px solid var(--line)}
-.mini tr:nth-child(3n) td{border-bottom:2px solid var(--line)}
-.mini td.k{background:var(--same)}.mini td.t{background:var(--hl);color:var(--acc-ink)}.mini td.x{background:var(--peer);color:var(--sub)}
-.mini td small{font-size:clamp(9px,2.4vw,12px);font-weight:500;color:var(--sub);letter-spacing:-.02em}
-.mini td.t small{color:var(--acc-ink);font-weight:700}
+.mini .g{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));aspect-ratio:1;width:min(100%,360px);border:3px solid var(--line);border-radius:4px;overflow:hidden;background:var(--cell)}
+.mini .g span{display:grid;place-items:center;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);font-weight:700;font-size:clamp(14px,4vw,20px);line-height:1}
+.mini .g span:nth-child(9n){border-right:0}.mini .g span:nth-child(n+73){border-bottom:0}
+.mini .g span:nth-child(9n+3),.mini .g span:nth-child(9n+6){border-right:2px solid var(--line)}
+.mini .g span:nth-child(n+19):nth-child(-n+27),.mini .g span:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--line)}
+.mini .g .k{background:var(--same)}.mini .g .t{background:var(--hl);color:var(--acc-ink)}.mini .g .x{background:var(--peer);color:var(--sub)}
+.mini small{font-size:clamp(9px,2.4vw,12px);font-weight:500;color:var(--sub);letter-spacing:-.02em}
+.mini .t small{color:var(--acc-ink);font-weight:700}
 .mini figcaption{font-size:14px;color:var(--sub);margin-top:6px}
