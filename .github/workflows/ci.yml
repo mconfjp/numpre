@@ -1,0 +1,53 @@
+name: ci
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test
+      - run: node build.mjs
+        env: { SITE_URL: "${{ vars.SITE_URL }}" }
+      - run: node scripts/guard.mjs
+
+  # PDCA の自動マージ。ラベル pdca:auto が付いていて、保護パスに触れていなければマージしてデプロイする。
+  automerge:
+    needs: check
+    if: >-
+      github.event_name == 'pull_request' &&
+      contains(github.event.pull_request.labels.*.name, 'pdca:auto') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions: { contents: write, pull-requests: write, actions: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: 保護パスのチェック
+        id: paths
+        run: |
+          gh pr view "$PR" --json files -q '.files[].path' > changed.txt
+          cat changed.txt
+          if grep -E '^(\.github/|scripts/guard\.mjs|public/_headers|wrangler\.jsonc|package\.json|CLAUDE\.md|pdca/PDCA\.md)' changed.txt; then
+            echo "protected=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 保護パスに触れていたら人に回す
+        if: steps.paths.outputs.protected == 'true'
+        run: |
+          gh pr edit "$PR" --remove-label pdca:auto --add-label needs-review
+          gh pr comment "$PR" --body "保護パスに触れているので自動マージしません。人のレビューをお願いします。"
+      - name: マージしてデプロイ
+        if: steps.paths.outputs.protected != 'true'
+        run: |
+          gh pr merge "$PR" --squash --delete-branch
+          # GITHUB_TOKEN でのマージは push イベントを起こさないので、デプロイを明示的に呼ぶ
+          gh workflow run deploy.yml --ref main

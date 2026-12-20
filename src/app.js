@@ -1,0 +1,120 @@
+// 盤面のUI。ページの #game の data 属性で動きを変える:
+//   data-level   : 新しく作る問題の難易度
+//   data-puzzle  : 決まった問題（今日の1問）。81文字、0は空き
+//   data-key     : 途中経過を保存するキー
+import { generate, solve, grade, PEERS, TECHNIQUES, LEVEL_NAMES, fromStr } from './sudoku.js';
+
+const $ = id => document.getElementById(id);
+const root = $('game');
+const cfg = root.dataset;
+const KEY = 'numpre:' + (cfg.key || 'free');
+const fmt = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+const rc = i => [Math.floor(i / 9), i % 9];
+let S = null;
+
+function fresh(level) {
+  let p;
+  if (cfg.puzzle) { const giv = fromStr(cfg.puzzle); p = { givens: giv, solution: solve(giv), ...grade(giv) }; }
+  else p = generate(level || cfg.level || 'mid');
+  return { level: p.level, sol: p.solution, giv: p.givens, tech: p.techniques, val: p.givens.slice(),
+    notes: Array.from({ length: 81 }, () => []), sel: p.givens.indexOf(0), memo: false, miss: 0, t: 0, hist: [], done: false };
+}
+function newGame() { S = fresh(); $('win').hidden = true; render(); save(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.sol && s.val && (!cfg.puzzle || s.giv.join('') === cfg.puzzle)) return s;
+  } catch (e) {}
+  return null;
+}
+
+function push() { S.hist.push({ val: S.val.slice(), notes: S.notes.map(n => n.slice()) }); if (S.hist.length > 200) S.hist.shift(); }
+function input(v) {
+  const i = S.sel; if (S.done || i < 0 || S.giv[i]) return;
+  if (S.memo) {
+    if (S.val[i]) return; push();
+    const n = S.notes[i], k = n.indexOf(v); k < 0 ? n.push(v) : n.splice(k, 1); n.sort();
+  } else {
+    if (S.val[i] === v) return; push(); S.val[i] = v; S.notes[i] = [];
+    if (v !== S.sol[i]) S.miss++;
+    else PEERS[i].forEach(p => { const k = S.notes[p].indexOf(v); if (k >= 0) S.notes[p].splice(k, 1); });
+  }
+  render(i); check(); save();
+}
+function erase() { const i = S.sel; if (S.done || i < 0 || S.giv[i] || (!S.val[i] && !S.notes[i].length)) return; push(); S.val[i] = 0; S.notes[i] = []; render(); save(); }
+function undo() { const h = S.hist.pop(); if (!h || S.done) return; S.val = h.val; S.notes = h.notes; render(); save(); }
+function hint() {
+  if (S.done) return;
+  let i = S.sel;
+  if (i < 0 || S.giv[i] || S.val[i] === S.sol[i]) {
+    const e = [...Array(81).keys()].filter(k => S.val[k] !== S.sol[k]); if (!e.length) return;
+    i = e[Math.floor(Math.random() * e.length)];
+  }
+  push(); S.val[i] = S.sol[i]; S.notes[i] = []; S.sel = i; render(i); check(); save();
+}
+function check() {
+  if (!S.val.every((v, i) => v === S.sol[i])) return;
+  S.done = true; save();
+  $('wmsg').textContent = `タイム ${fmt(S.t)}・ミス ${S.miss}回`;
+  const t = (S.tech || []).map(id => TECHNIQUES[id]).filter(Boolean);
+  const box = $('wtech'); box.textContent = '';
+  if (t.length) {
+    const p = document.createElement('p'); p.textContent = 'この問題で要るテクニック'; box.append(p);
+    const ul = document.createElement('ul');
+    for (const x of t) {
+      const li = document.createElement('li');
+      if (x.page) { const a = document.createElement('a'); a.href = `/kaikata/${x.page}/`; a.textContent = x.name; li.append(a); }
+      else li.textContent = x.name;
+      ul.append(li);
+    }
+    box.append(ul);
+  }
+  setTimeout(() => { $('win').hidden = false; $('again').focus(); }, 400);
+}
+
+function render(pop) {
+  const sel = S.sel, sv = sel >= 0 ? S.val[sel] : 0, pr = new Set(sel >= 0 ? PEERS[sel] : []);
+  $('board').innerHTML = S.val.map((v, i) => {
+    const cl = ['c'];
+    if (!S.giv[i] && v) cl.push('u');
+    if (v && v !== S.sol[i]) cl.push('bad');
+    if (i === sel) cl.push('sel'); else if (sv && v === sv) cl.push('same'); else if (pr.has(i)) cl.push('peer');
+    if (i === pop) cl.push('pop');
+    const [r, c] = rc(i);
+    const inner = v ? v : S.notes[i].length ? `<span class="n">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<i>${S.notes[i].includes(k) ? k : ''}</i>`).join('')}</span>` : '';
+    return `<button class="${cl.join(' ')}" data-i="${i}" role="gridcell" aria-label="${r + 1}行${c + 1}列 ${v || '空き'}">${inner}</button>`;
+  }).join('');
+  const cnt = Array(10).fill(0); S.val.forEach((v, i) => { if (v && v === S.sol[i]) cnt[v]++; });
+  $('pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button data-v="${k}" ${cnt[k] >= 9 ? 'disabled' : ''}>${k}<small>${9 - cnt[k]}</small></button>`).join('');
+  $('pad').classList.toggle('memo', S.memo);
+  $('memo').setAttribute('aria-pressed', S.memo);
+  $('miss').textContent = S.miss;
+  $('time').textContent = fmt(S.t);
+  $('lvname').textContent = LEVEL_NAMES[S.level] || '';
+}
+
+$('board').addEventListener('click', e => { const c = e.target.closest('.c'); if (!c) return; S.sel = +c.dataset.i; render(); });
+$('pad').addEventListener('click', e => { const p = e.target.closest('button'); if (p && !p.disabled) input(+p.dataset.v); });
+$('undo').onclick = undo; $('erase').onclick = erase; $('hint').onclick = hint;
+$('memo').onclick = () => { S.memo = !S.memo; render(); save(); };
+const nb = $('new');
+if (cfg.puzzle) nb.hidden = true; else nb.onclick = newGame;
+$('again').onclick = () => { if (cfg.puzzle) $('win').hidden = true; else newGame(); };
+addEventListener('keydown', e => {
+  if (!S || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,textarea')) return;
+  const k = e.key;
+  if (/^[1-9]$/.test(k)) { input(+k); e.preventDefault(); }
+  else if (k === '0' || k === 'Backspace' || k === 'Delete') { erase(); e.preventDefault(); }
+  else if (k === 'm' || k === 'M') { S.memo = !S.memo; render(); }
+  else if (k.startsWith('Arrow') && !e.target.closest('a')) {
+    const i = S.sel < 0 ? 0 : S.sel, [r, c] = rc(i);
+    const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
+    S.sel = ((r + d[0] + 9) % 9) * 9 + ((c + d[1] + 9) % 9); render(); e.preventDefault();
+  }
+});
+setInterval(() => { if (S && !S.done && !document.hidden) { S.t++; $('time').textContent = fmt(S.t); if (S.t % 5 === 0) save(); } }, 1000);
+
+S = load() || fresh();
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

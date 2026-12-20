@@ -1,0 +1,1 @@
+{"type":"module","private":true,"name":"numpre","scripts":{"build":"node build.mjs","test":"node --test","guard":"node scripts/guard.mjs"}}

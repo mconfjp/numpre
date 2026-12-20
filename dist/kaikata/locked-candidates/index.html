@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ロックされた候補：ブロックと行・列の重なりで候補を消す｜ナンプレの解き方</title>
+<meta name="description" content="ナンプレ中級のテクニック「ロックされた候補」（ポインティング・クレーミング）を図で解説。数字が置けなくても、候補を消すことで次の一手が見えてきます。">
+<link rel="canonical" href="https://numpre.mconf.jp/kaikata/locked-candidates/">
+<meta property="og:title" content="ロックされた候補：ブロックと行・列の重なりで候補を消す｜ナンプレの解き方">
+<meta property="og:description" content="ナンプレ中級のテクニック「ロックされた候補」（ポインティング・クレーミング）を図で解説。数字が置けなくても、候補を消すことで次の一手が見えてきます。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ナンプレ（広告なし）">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://numpre.mconf.jp/kaikata/locked-candidates/">
+<meta property="og:image" content="https://numpre.mconf.jp/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e2452b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ロックされた候補：ブロックと行・列の重なりで候補を消す","description":"ナンプレ中級のテクニック「ロックされた候補」（ポインティング・クレーミング）を図で解説。数字が置けなくても、候補を消すことで次の一手が見えてきます。","datePublished":"2026-12-20","dateModified":"2026-12-20","inLanguage":"ja","author":{"@type":"Person","name":"mconfjp"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ナンプレ","item":"https://numpre.mconf.jp/"},{"@type":"ListItem","position":2,"name":"解き方","item":"https://numpre.mconf.jp/kaikata/"},{"@type":"ListItem","position":3,"name":"ロックされた候補：ブロックと行・列の重なりで候補を消す","item":"https://numpre.mconf.jp/kaikata/locked-candidates/"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="logo" href="/">ナン<span>プレ</span></a><nav class="nav" aria-label="メニュー"><a href="/">あそぶ</a><a href="/daily/">今日の1問</a><a href="/kaikata/" aria-current="page">解き方</a></nav></header>
+<main class="prose"><p class="meta"><a href="/kaikata/">解き方</a> › ふつう向け</p>
+<h1>ロックされた候補：ブロックと行・列の重なりで候補を消す</h1>
+
+<p class="lead">シングルだけで手が止まったら、次は「数字を置く」のではなく「候補を消す」番です。その入口がこのテクニックです。</p>
+
+<h2>考え方：ブロックと行（列）は3マスだけ重なっている</h2>
+<p>ブロックと行は、ちょうど3マスだけ重なっています。ある数字の入り先が、その重なった3マスの中だけに限られたら、その数字は<strong>重なりのどこかに必ず入る</strong>ことになります。すると、重なりの外にある同じ数字の候補は消せます。</p>
+<p>ここからはメモ（候補）を書いて進めます。図の小さな数字が候補です。</p>
+
+<h2>パターン1：ブロックから行・列へ（ポインティング）</h2>
+<figure class="mini"><table aria-label="左上のブロックの4は1行目の赤いマスのどちらか。だから1行目のグレーのマスから4を消せる"><tr><td class="t"><small>47</small></td><td class="t"><small>48</small></td><td>9</td><td></td><td class="x"><small>34</small></td><td></td><td></td><td class="x"><small>48</small></td><td></td></tr><tr><td>2</td><td>6</td><td>1</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>5</td><td>3</td><td><small>78</small></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table><figcaption>左上のブロックの4は1行目の赤いマスのどちらか。だから1行目のグレーのマスから4を消せる</figcaption></figure>
+<p>左上のブロックで、4が入れるマスは1行目の2つだけです。どちらに入るかはまだわかりません。でも「1行目のこのブロックの中」に4が入ることは確定しています。</p>
+<p>1行目に4はひとつしか入らないので、1行目のほかのマスに書いた4の候補は消せます。5列目のマスは候補が3だけになり、裸のシングルで3に決まります。</p>
+
+<h2>パターン2：行・列からブロックへ（クレーミング）</h2>
+<figure class="mini"><table aria-label="5行目の3は真ん中のブロックの中にしか入らない。だからブロックのほかのマスから3を消せる"><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td class="x"><small>13</small></td><td></td><td></td><td></td><td></td></tr><tr><td>6</td><td>1</td><td>9</td><td class="t"><small>34</small></td><td>2</td><td class="t"><small>37</small></td><td>5</td><td>8</td><td><small>47</small></td></tr><tr><td></td><td></td><td></td><td class="x"><small>39</small></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table><figcaption>5行目の3は真ん中のブロックの中にしか入らない。だからブロックのほかのマスから3を消せる</figcaption></figure>
+<p>逆向きもあります。5行目で3が入れるのは、真ん中のブロックにかかる2マスだけです。つまり真ん中のブロックの3は、5行目のどちらかに入ります。ブロックの中のほかのマスにある3の候補は消せます。</p>
+
+<h2>見つけ方</h2>
+<ul>
+<li>ブロックごとに「この数字の候補が一列に並んでいないか」を見ます。2マスでも3マスでも、一直線に並んでいれば使えます。</li>
+<li>候補を消したら、すぐにシングルを探し直します。このテクニックは単体で数字が決まるのではなく、シングルの手がかりを作るためのものです。</li>
+</ul>
+<p>これでも進まないときは、<a href="/kaikata/pairs/">予約（ペア）</a>の出番です。</p>
+
+<h2>練習する</h2>
+<p><a href="/mid/">ふつう（中級）の問題</a>で、このテクニックが出てきます。<a href="/daily/">今日の1問</a>もどうぞ。</p>
+<nav class="pager" aria-label="前後の記事"><a href="/kaikata/kihon/">← ナンプレの基本ルールと、最初に覚える2つの解き方</a><a href="/kaikata/pairs/">予約（ペア）と三つ組：2つ・3つのマスで数字を押さえる →</a></nav>
+</main>
+<footer><div><a href="/about/">このサイトについて</a><a href="/kaikata/">解き方</a><a href="/daily/">今日の1問</a><span>広告なし・記録は端末の中だけ</span></div></footer>
+</body>
+</html>

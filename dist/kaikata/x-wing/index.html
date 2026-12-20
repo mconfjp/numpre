@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xウィング：2本の行と2本の列で候補を消す｜ナンプレの解き方</title>
+<meta name="description" content="ナンプレ鬼レベルの入口、Xウィングを図で解説。2つの行で同じ数字の候補が同じ2列だけにあるとき、その列のほかの候補を消せる理由と見つけ方。">
+<link rel="canonical" href="https://numpre.mconf.jp/kaikata/x-wing/">
+<meta property="og:title" content="Xウィング：2本の行と2本の列で候補を消す｜ナンプレの解き方">
+<meta property="og:description" content="ナンプレ鬼レベルの入口、Xウィングを図で解説。2つの行で同じ数字の候補が同じ2列だけにあるとき、その列のほかの候補を消せる理由と見つけ方。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ナンプレ（広告なし）">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://numpre.mconf.jp/kaikata/x-wing/">
+<meta property="og:image" content="https://numpre.mconf.jp/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e2452b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Xウィング：2本の行と2本の列で候補を消す","description":"ナンプレ鬼レベルの入口、Xウィングを図で解説。2つの行で同じ数字の候補が同じ2列だけにあるとき、その列のほかの候補を消せる理由と見つけ方。","datePublished":"2026-12-20","dateModified":"2026-12-20","inLanguage":"ja","author":{"@type":"Person","name":"mconfjp"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ナンプレ","item":"https://numpre.mconf.jp/"},{"@type":"ListItem","position":2,"name":"解き方","item":"https://numpre.mconf.jp/kaikata/"},{"@type":"ListItem","position":3,"name":"Xウィング：2本の行と2本の列で候補を消す","item":"https://numpre.mconf.jp/kaikata/x-wing/"}]}]}</script>
+</head>
+<body>
+<header class="top"><a class="logo" href="/">ナン<span>プレ</span></a><nav class="nav" aria-label="メニュー"><a href="/">あそぶ</a><a href="/daily/">今日の1問</a><a href="/kaikata/" aria-current="page">解き方</a></nav></header>
+<main class="prose"><p class="meta"><a href="/kaikata/">解き方</a> › 鬼向け</p>
+<h1>Xウィング：2本の行と2本の列で候補を消す</h1>
+
+<p class="lead">ひとつの行・列・ブロックの中だけを見るのをやめて、2本の行を同時に見るテクニックです。鬼レベルの入口になります。</p>
+
+<h2>形：同じ数字の候補が四角形の角に</h2>
+<figure class="mini"><table aria-label="7の候補だけを表示。2行目と6行目では、7は赤いマスにしか入れない。だから3列目と7列目のグレーのマスから7を消せる"><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td class="t"><small>7</small></td><td></td><td></td><td></td><td class="t"><small>7</small></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td class="x"><small>7</small></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td class="t"><small>7</small></td><td></td><td></td><td></td><td class="t"><small>7</small></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td class="x"><small>7</small></td><td></td><td></td></tr><tr><td></td><td></td><td class="x"><small>7</small></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table><figcaption>7の候補だけを表示。2行目と6行目では、7は赤いマスにしか入れない。だから3列目と7列目のグレーのマスから7を消せる</figcaption></figure>
+<p>2行目で7が入れるのは3列目と7列目の2マスだけ。6行目でも、7が入れるのは同じ3列目と7列目の2マスだけだとします。4つのマスが四角形の角に並びます。</p>
+
+<h2>なぜ消せるのか</h2>
+<p>2行目の7が3列目に入ったとします。すると3列目にはもう7が入らないので、6行目の7は7列目に入ります。逆に2行目の7が7列目なら、6行目の7は3列目です。</p>
+<p>どちらの場合も、3列目と7列目の7は、2行目と6行目で1つずつ使われます。4つの角のうち対角の2マスに入る形です。だから3列目と7列目のほかのマスには7が入りません。図のグレーのマスから7を消せます。</p>
+<p>行と列を入れ替えても同じです。2本の列で同じ数字の候補が同じ2行だけにあれば、その2行のほかのマスから候補を消せます。</p>
+
+<h2>見つけ方</h2>
+<ul>
+<li>数字をひとつ決めて、その数字の候補が<strong>ちょうど2マス</strong>しかない行を探します。</li>
+<li>そういう行が2本あって、2マスの列の位置がそろっていればXウィングです。</li>
+<li>候補が抜けなく書けていないと見つかりません。鬼レベルでは、メモを全部書いてから探すのが近道です。</li>
+</ul>
+<p>同じ考え方を3本の行と3本の列に広げたものが「ソードフィッシュ」です。Xウィングでも進まない問題では、こうした上級の手筋が必要になります。</p>
+
+<h2>練習する</h2>
+<p><a href="/oni/">鬼（最上級）の問題</a>で、このテクニックが出てきます。<a href="/daily/">今日の1問</a>もどうぞ。</p>
+<nav class="pager" aria-label="前後の記事"><a href="/kaikata/pairs/">← 予約（ペア）と三つ組：2つ・3つのマスで数字を押さえる</a><span></span></nav>
+</main>
+<footer><div><a href="/about/">このサイトについて</a><a href="/kaikata/">解き方</a><a href="/daily/">今日の1問</a><span>広告なし・記録は端末の中だけ</span></div></footer>
+</body>
+</html>

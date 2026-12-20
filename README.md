@@ -1,25 +1,49 @@
 # numpre
 
-広告なし・トラッキングなし・外部リクエストなしのナンプレ。
+広告なし・解析タグなし・外部通信なしのナンプレ（数独）。
 
-- 1ファイルのHTML（`public/index.html`）だけで動く。ビルド不要
-- 問題はブラウザ内で生成（解がひとつだけになるように穴を開ける）
-- PWA対応：ホーム画面に追加でき、オフラインでも遊べる
-- 途中経過は localStorage に保存
+- 問題はブラウザの中で作る。答えがひとつだけになるように空きマスを増やし、人の解き方（シングル → ロックされた候補 → ペア → Xウィング）を当てはめて、要るテクニックで難易度を決める
+- 今日の1問：日付から同じ問題を作る。曜日で難易度が変わる
+- 解き方の記事（`content/kaikata/`）
+- PWA：ホーム画面に追加でき、オフラインでも遊べる。記録は localStorage だけ
 
-## デプロイ（Cloudflare Workers Static Assets）
+## 構成
 
-Cloudflare ダッシュボード → Workers & Pages → Create → Import a repository でこのリポジトリを選ぶと、
-`wrangler.jsonc` を読んで push のたびに自動デプロイされる。
-
-手元から出す場合:
-
-```sh
-npx wrangler deploy
+```
+src/sudoku.js      生成・解法・採点（ブラウザとNodeで共用）
+src/app.js         盤面のUI
+src/style.css
+content/kaikata/   解き方の記事（HTML断片＋先頭コメントにJSONのメタ）
+public/            そのままコピーする静的ファイル（_headers, sw.js, アイコン）
+build.mjs          dist/ を生成（依存パッケージなし）
+scripts/guard.mjs  広告・外部リソース・SEOの最低限をチェック
+scripts/metrics.mjs Search Console の数字を metrics/ に保存
+pdca/              自動PDCAのルール・backlog・週次レポート
 ```
 
-ローカル確認: `npx wrangler dev` または `npx serve public`
+```sh
+node --test                 # テスト
+node build.mjs              # dist/ を作る（SITE_URL 未設定なら noindex）
+node scripts/guard.mjs      # 安全チェック
+npx serve dist              # ローカルで見る
+```
 
-## 更新するとき
+## 自動PDCA
 
-`public/sw.js` の `VERSION` を上げると、オフラインキャッシュが入れ替わる。
+| いつ | 何が | すること |
+|---|---|---|
+| push / PR | Actions `ci` | テスト・ビルド・guard。`pdca:auto` ラベルの PR は保護パスに触れていなければ自動マージ |
+| main に入ったとき・毎日0:01 | Actions `deploy` | ビルドして Cloudflare にデプロイ（今日の1問の更新を兼ねる） |
+| 毎週金曜 21:00 | Actions `metrics` | Search Console の数字を `metrics/` に保存 |
+| 毎週土曜の朝 | Claude（スケジュールタスク） | `pdca/PDCA.md` に沿って Check → Act → Plan → Do、PR とレポートを出す |
+
+## セットアップ（最初に1回）
+
+1. **Cloudflare**：API トークン（テンプレート「Edit Cloudflare Workers」）を作り、リポジトリの Secrets に
+   `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を入れる。次の push でデプロイされる。
+2. **公開URL**：Variables に `SITE_URL`（例 `https://numpre.mconf.jp`）。未設定の間は全ページ noindex。
+   カスタムドメインは Cloudflare のダッシュボードで Worker `numpre` の Domains & Routes から足す。
+3. **Search Console**：プロパティを作って sitemap（`/sitemap.xml`）を送信。
+   Google Cloud でサービスアカウントを作り、Search Console API を有効化、鍵JSONを Secrets の `GSC_SA_JSON` に、
+   プロパティ名を Variables の `GSC_SITE`（例 `sc-domain:mconf.jp`）に。サービスアカウントのメールを Search Console のユーザー（制限付き）に追加。
+4. **自動マージ**：Settings → Actions → General → Workflow permissions を「Read and write」にする。ラベル `pdca:auto` と `needs-review` を作る。
