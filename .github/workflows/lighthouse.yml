@@ -1,0 +1,35 @@
+name: lighthouse
+# PR ごとに主要ページを Lighthouse で測って、結果を PR にコメントする（合否には使わない）。
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      # 公開URL付きでビルドして、SEO も公開時と同じ条件で測る
+      - run: SITE_URL=http://localhost:8080 node build.mjs
+      - run: (python3 -m http.server 8080 -d dist >/dev/null 2>&1 &) && sleep 1
+      - name: 計測
+        run: |
+          echo "| ページ | 性能 | アクセシビリティ | ベストプラクティス | SEO | LCP | TBT |" > lh.md
+          echo "|---|---|---|---|---|---|---|" >> lh.md
+          for p in / /hard/ /daily/ /kaikata/kihon/; do
+            npx --yes lighthouse@12 "http://localhost:8080$p" --chrome-flags="--headless=new --no-sandbox" \
+              --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=lh.json --quiet || continue
+            node -e '
+              const d=require("./lh.json"),c=d.categories,a=d.audits,s=k=>Math.round(c[k].score*100);
+              console.log(`| ${process.argv[1]} | ${s("performance")} | ${s("accessibility")} | ${s("best-practices")} | ${s("seo")} | ${a["largest-contentful-paint"].displayValue} | ${a["total-blocking-time"].displayValue} |`)
+            ' "$p" >> lh.md
+          done
+          cat lh.md >> "$GITHUB_STEP_SUMMARY"
+      - name: PR にコメント
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: (echo "Lighthouse（モバイル想定・CIの計測なので多少ぶれる）"; echo; cat lh.md) | gh pr comment "${{ github.event.pull_request.number }}" --body-file -
