@@ -69,34 +69,42 @@ export const TECHNIQUES = {
 export const LEVELS = ['easy', 'mid', 'hard', 'oni'];
 export const LEVEL_NAMES = { easy: 'かんたん', mid: 'ふつう', hard: 'むずい', oni: '鬼' };
 
-export function grade(givens) {
-  const g = givens.slice(), c = new Array(81).fill(0), used = new Set();
+// 1手ずつ進める解き方エンジン。各ステップは進んだら手の情報を返す：
+//   置いた手   { id, place: [マス, 数字], unit: [根拠の範囲] }
+//   消した手   { id, digits: [数字], keys: [形を作るマス], elim: [候補を消したマス] }
+function engine(givens) {
+  const g = givens.slice(), c = new Array(81).fill(0);
   for (let i = 0; i < 81; i++) if (!g[i]) c[i] = candMask(g, i);
   const place = (i, v) => { g[i] = v; c[i] = 0; for (const p of PEERS[i]) c[p] &= ~bit(v); };
-  const elim = (cells, mask) => { let ch = false; for (const i of cells) if (c[i] & mask) { c[i] &= ~mask; ch = true; } return ch; };
+  const elim = (cells, mask) => { const hit = cells.filter(i => c[i] & mask); hit.forEach(i => { c[i] &= ~mask; }); return hit; };
 
   const steps = [
     ['hidden-single', () => {
       for (const u of UNITS) for (let v = 1; v < 10; v++) {
         const cs = u.filter(i => c[i] & bit(v));
-        if (cs.length === 1) { place(cs[0], v); return true; }
+        if (cs.length === 1) { place(cs[0], v); return { place: [cs[0], v], unit: u }; }
       }
     }],
     ['naked-single', () => {
-      for (let i = 0; i < 81; i++) if (!g[i] && pop(c[i]) === 1) { place(i, digits(c[i])[0]); return true; }
+      for (let i = 0; i < 81; i++) if (!g[i] && pop(c[i]) === 1) { const v = digits(c[i])[0]; place(i, v); return { place: [i, v], unit: [i, ...PEERS[i]] }; }
     }],
     ['locked', () => {
       for (const u of UNITS) for (let v = 1; v < 10; v++) {
         const cs = u.filter(i => c[i] & bit(v));
         if (cs.length < 2) continue;
-        for (const w of UNITS) if (w !== u && cs.every(i => w.includes(i)) && elim(w.filter(i => !cs.includes(i)), bit(v))) return true;
+        for (const w of UNITS) if (w !== u && cs.every(i => w.includes(i))) {
+          const hit = elim(w.filter(i => !cs.includes(i)), bit(v));
+          if (hit.length) return { digits: [v], keys: cs, elim: hit };
+        }
       }
     }],
     ['naked-pair', () => {
       for (const u of UNITS) {
         const cs = u.filter(i => pop(c[i]) === 2);
-        for (let a = 0; a < cs.length; a++) for (let b = a + 1; b < cs.length; b++)
-          if (c[cs[a]] === c[cs[b]] && elim(u.filter(i => i !== cs[a] && i !== cs[b]), c[cs[a]])) return true;
+        for (let a = 0; a < cs.length; a++) for (let b = a + 1; b < cs.length; b++) if (c[cs[a]] === c[cs[b]]) {
+          const m = c[cs[a]], hit = elim(u.filter(i => i !== cs[a] && i !== cs[b]), m);
+          if (hit.length) return { digits: digits(m), keys: [cs[a], cs[b]], elim: hit };
+        }
       }
     }],
     ['hidden-pair', () => {
@@ -104,7 +112,7 @@ export function grade(givens) {
         const a = u.filter(i => c[i] & bit(v)), b = u.filter(i => c[i] & bit(w));
         if (a.length === 2 && b.length === 2 && a[0] === b[0] && a[1] === b[1]) {
           const m = bit(v) | bit(w);
-          if (c[a[0]] !== m || c[a[1]] !== m) { c[a[0]] = m; c[a[1]] = m; return true; }
+          if (c[a[0]] !== m || c[a[1]] !== m) { c[a[0]] = m; c[a[1]] = m; return { digits: [v, w], keys: a, elim: a }; }
         }
       }
     }],
@@ -113,40 +121,64 @@ export function grade(givens) {
         const cs = u.filter(i => c[i] && pop(c[i]) <= 3);
         for (let a = 0; a < cs.length; a++) for (let b = a + 1; b < cs.length; b++) for (let d = b + 1; d < cs.length; d++) {
           const m = c[cs[a]] | c[cs[b]] | c[cs[d]], t = [cs[a], cs[b], cs[d]];
-          if (pop(m) === 3 && elim(u.filter(i => !t.includes(i)), m)) return true;
+          if (pop(m) !== 3) continue;
+          const hit = elim(u.filter(i => !t.includes(i)), m);
+          if (hit.length) return { digits: digits(m), keys: t, elim: hit };
         }
       }
     }],
     ['x-wing', () => {
-      for (let v = 1; v < 10; v++) for (const [lines, cross] of [[UNITS.slice(0, 9), i => i % 9], [UNITS.slice(9, 18), i => Math.floor(i / 9)]]) {
+      for (let v = 1; v < 10; v++) for (const rows of [true, false]) {
+        const lines = rows ? UNITS.slice(0, 9) : UNITS.slice(9, 18);
+        const cross = rows ? i => i % 9 : i => Math.floor(i / 9);
         const two = lines.map(u => u.filter(i => c[i] & bit(v))).filter(cs => cs.length === 2);
         for (let a = 0; a < two.length; a++) for (let b = a + 1; b < two.length; b++) {
           const [p, q] = two[a].map(cross);
           if (two[b].map(cross).join() !== [p, q].join()) continue;
           const keep = [...two[a], ...two[b]];
           // 行で見つけたら列から、列で見つけたら行から消す
-          const crossUnits = lines[0][1] - lines[0][0] === 1 ? [UNITS[9 + p], UNITS[9 + q]] : [UNITS[p], UNITS[q]];
-          if (elim(crossUnits.flat().filter(i => !keep.includes(i)), bit(v))) return true;
+          const crossUnits = rows ? [UNITS[9 + p], UNITS[9 + q]] : [UNITS[p], UNITS[q]];
+          const hit = elim(crossUnits.flat().filter(i => !keep.includes(i)), bit(v));
+          if (hit.length) return { digits: [v], keys: keep, elim: hit };
         }
       }
     }],
   ];
-
-  for (;;) {
-    if (g.every(Boolean)) break;
-    if (c.some((m, i) => !g[i] && !m)) break; // 矛盾（一意解の問題では起きない）
-    let progressed = false;
-    for (const [id, fn] of steps) if (fn()) { used.add(id); progressed = true; break; }
-    if (!progressed) break;
-  }
-  const solved = g.every(Boolean);
-  if (!solved) used.add('advanced');
-  const order = Object.keys(TECHNIQUES);
-  const techniques = order.filter(t => used.has(t));
-  const level = techniques.reduce((lv, t) => LEVELS.indexOf(TECHNIQUES[t].level) > LEVELS.indexOf(lv) ? TECHNIQUES[t].level : lv, 'easy');
-  return { solved, techniques, level, grid: g };
+  return {
+    g,
+    done: () => g.every(Boolean),
+    stuck: () => c.some((m, i) => !g[i] && !m),
+    step() { for (const [id, fn] of steps) { const r = fn(); if (r) return { id, ...r }; } return null; },
+  };
 }
 
+const hardest = ids => ids.reduce((lv, t) => LEVELS.indexOf(TECHNIQUES[t].level) > LEVELS.indexOf(lv) ? TECHNIQUES[t].level : lv, 'easy');
+
+export function grade(givens) {
+  const e = engine(givens), used = new Set();
+  while (!e.done() && !e.stuck()) { const s = e.step(); if (!s) break; used.add(s.id); }
+  const solved = e.done();
+  if (!solved) used.add('advanced');
+  const techniques = Object.keys(TECHNIQUES).filter(t => used.has(t));
+  return { solved, techniques, level: hardest(techniques), grid: e.g };
+}
+
+// ヒント：今の盤面から「次に数字が決まる1手」と、そこまでに要る手を返す。
+// values は今の盤面（正しい数字だけを渡すこと）。
+export function nextHint(values) {
+  const e = engine(values), path = [];
+  for (let k = 0; k < 400 && !e.done() && !e.stuck(); k++) {
+    const s = e.step();
+    if (!s) break;
+    path.push(s);
+    if (s.place) {
+      const first = path.find(x => !x.place) || null; // 最初に要る「候補を消す」手
+      const id = first ? first.id : s.id;
+      return { id, name: TECHNIQUES[id].name, page: TECHNIQUES[id].page, place: s.place, unit: s.unit, pattern: first };
+    }
+  }
+  return null; // シングルから上級手筋まで使っても進めない
+}
 // ---- 問題を作る ----
 const MIN_GIVENS = { easy: 34, mid: 28, hard: 24, oni: 22 };
 function fullGrid(r) {

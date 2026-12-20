@@ -29,3 +29,21 @@ test('採点：シングルだけで解ける盤面は easy', () => {
   const p = generate('easy', 'easy-check');
   assert.deepEqual(grade(p.givens).techniques.filter(t => !t.endsWith('single')), []);
 });
+
+test('ヒント：次に決まる数字は正解と一致し、かんたんならシングルで決まる', async () => {
+  const { nextHint } = await import('../src/sudoku.js');
+  for (const level of LEVELS) {
+    const p = generate(level, 'hint-' + level);
+    const h = nextHint(p.givens);
+    if (!h) continue; // 鬼の一部は上級手筋が要る
+    assert.equal(h.place[1], p.solution[h.place[0]]);
+    assert.equal(p.givens[h.place[0]], 0);
+    if (level === 'easy') assert.ok(h.id.endsWith('single'));
+  }
+  // 解きかけの盤面からも出る
+  const p = generate('hard', 'hint-mid');
+  const v = p.givens.slice(); let n = 0;
+  for (let i = 0; i < 81 && n < 10; i++) if (!v[i]) { v[i] = p.solution[i]; n++; }
+  const h = nextHint(v);
+  assert.ok(h && h.place[1] === p.solution[h.place[0]] && !v[h.place[0]]);
+});
