@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-26",
+  "status": "not_configured",
+  "note": "GSC_SA_JSON と GSC_SITE が未設定",
+  "build": {
+    "date": "2026-12-26",
+    "site": "https://numpre.mconf.jp",
+    "pages": 18,
+    "articles": 4
+  }
+}
