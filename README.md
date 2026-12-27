@@ -44,7 +44,12 @@ npx serve dist              # ローカルで見る
 2. **公開URL**：Variables に `SITE_URL`（例 `https://numpre.mconf.jp`）。未設定の間は全ページ noindex。
    カスタムドメインは Cloudflare のダッシュボードで Worker `numpre` の Domains & Routes から足す。
 3. **Search Console**：プロパティを作って sitemap（`/sitemap.xml`）を送信。
-   Google Cloud でサービスアカウントを作り、Search Console API を有効化、鍵JSONを Secrets の `GSC_SA_JSON` に、
-   プロパティ名を Variables の `GSC_SITE`（例 `sc-domain:mconf.jp`）に。サービスアカウントのメールを Search Console のユーザー（制限付き）に追加。
+   プロパティ名を Variables の `GSC_SITE`（例 `sc-domain:mconf.jp`）に。認証は次のどちらか（両方あれば OAuth を使う）。
+   - **OAuth（推奨）**：Google Cloud で Search Console API を有効化し、OAuth 同意画面を「外部」で作って**本番に公開**（テストのままだとトークンが7日で切れる）。
+     ウェブアプリの OAuth クライアントを作り、リダイレクト URI に `https://developers.google.com/oauthplayground` を足す。
+     OAuth Playground で自分のクライアントを使い、スコープ `https://www.googleapis.com/auth/webmasters.readonly` でプロパティのオーナーが許可してリフレッシュトークンを得る。
+     Secrets に `GSC_CLIENT_ID` `GSC_CLIENT_SECRET` `GSC_REFRESH_TOKEN`。
+   - **サービスアカウント**：鍵JSONを Secrets の `GSC_SA_JSON` に入れ、サービスアカウントのメールを Search Console のユーザー（制限付き）に追加。
+     Search Console が「メールアドレスが見つかりません」で追加を拒むことがある（2026-12 に確認）。その場合は OAuth を使う。
 
 ラベル（`pdca:auto` / `needs-review`）は最初の push で Actions `setup` が作る。各ワークフローは必要な権限を自分で宣言しているので、リポジトリの Actions 権限設定を変える必要はない。
