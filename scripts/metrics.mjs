@@ -1,7 +1,11 @@
 // 週1回、Search Console の数字を metrics/ に保存する（GitHub Actions の metrics.yml から実行）。
-// 必要な環境変数:
-//   GSC_SA_JSON  サービスアカウントの鍵JSON（Search Console のプロパティにユーザーとして追加しておく）
-//   GSC_SITE     例: sc-domain:mconf.jp  または https://numpre.mconf.jp/
+// 必要な環境変数（認証はどちらか一方）:
+//   GSC_SITE           例: sc-domain:mconf.jp  または https://numpre.mconf.jp/
+//   A. OAuth（推奨。Search Console がサービスアカウントの追加を受け付けないことがあるため）
+//     GSC_CLIENT_ID / GSC_CLIENT_SECRET  OAuth クライアント（ウェブアプリ）
+//     GSC_REFRESH_TOKEN  プロパティのオーナーが webmasters.readonly で許可して得たリフレッシュトークン
+//   B. サービスアカウント
+//     GSC_SA_JSON  鍵JSON（Search Console のプロパティにユーザーとして追加しておく）
 // 未設定なら「未設定」と記録して正常終了する。
 import { createSign } from 'node:crypto';
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
@@ -11,19 +15,26 @@ const day = (base, n) => { const d = new Date(base + 'T00:00:00Z'); d.setUTCDate
 mkdirSync('metrics/gsc', { recursive: true });
 const build = existsSync('dist/build.json') ? JSON.parse(readFileSync('dist/build.json', 'utf8')) : null;
 
-const { GSC_SA_JSON, GSC_SITE } = process.env;
-if (!GSC_SA_JSON || !GSC_SITE) {
-  writeFileSync('metrics/latest.json', JSON.stringify({ date: today, status: 'not_configured', note: 'GSC_SA_JSON と GSC_SITE が未設定', build }, null, 2) + '\n');
+const { GSC_SA_JSON, GSC_SITE, GSC_CLIENT_ID, GSC_CLIENT_SECRET, GSC_REFRESH_TOKEN } = process.env;
+const useOAuth = !!(GSC_CLIENT_ID && GSC_CLIENT_SECRET && GSC_REFRESH_TOKEN);
+if (!GSC_SITE || (!useOAuth && !GSC_SA_JSON)) {
+  writeFileSync('metrics/latest.json', JSON.stringify({ date: today, status: 'not_configured', note: 'GSC_SITE と認証情報（GSC_REFRESH_TOKEN 一式 または GSC_SA_JSON）が未設定', build }, null, 2) + '\n');
   console.log('metrics: Search Console 未設定のためスキップ');
   process.exit(0);
 }
 
-const sa = JSON.parse(GSC_SA_JSON);
-const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
-const now = Math.floor(Date.now() / 1000);
-const unsigned = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/webmasters.readonly', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
-const jwt = unsigned + '.' + createSign('RSA-SHA256').update(unsigned).sign(sa.private_key, 'base64url');
-const tok = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }) })).json();
+async function token() {
+  if (useOAuth) {
+    return (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', client_id: GSC_CLIENT_ID, client_secret: GSC_CLIENT_SECRET, refresh_token: GSC_REFRESH_TOKEN }) })).json();
+  }
+  const sa = JSON.parse(GSC_SA_JSON);
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/webmasters.readonly', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+  const jwt = unsigned + '.' + createSign('RSA-SHA256').update(unsigned).sign(sa.private_key, 'base64url');
+  return (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }) })).json();
+}
+const tok = await token();
 if (!tok.access_token) { console.error('token error', tok); process.exit(1); }
 
 async function q(body) {
