@@ -1,0 +1,731 @@
+{
+ "date": "2027-01-02",
+ "range": {
+  "start28": "2026-12-03",
+  "end": "2026-12-30"
+ },
+ "week": {
+  "clicks": 3,
+  "impressions": 134
+ },
+ "prevWeek": {
+  "clicks": 1,
+  "impressions": 73
+ },
+ "daily": [
+  {
+   "keys": [
+    "2026-12-19"
+   ],
+   "clicks": 0,
+   "impressions": 0,
+   "ctr": 0,
+   "position": 0
+  },
+  {
+   "keys": [
+    "2026-12-20"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 8
+  },
+  {
+   "keys": [
+    "2026-12-21"
+   ],
+   "clicks": 0,
+   "impressions": 20,
+   "ctr": 0,
+   "position": 14.4
+  },
+  {
+   "keys": [
+    "2026-12-22"
+   ],
+   "clicks": 0,
+   "impressions": 24,
+   "ctr": 0,
+   "position": 7.8
+  },
+  {
+   "keys": [
+    "2026-12-23"
+   ],
+   "clicks": 1,
+   "impressions": 28,
+   "ctr": 0.0357,
+   "position": 11.1
+  },
+  {
+   "keys": [
+    "2026-12-24"
+   ],
+   "clicks": 1,
+   "impressions": 26,
+   "ctr": 0.0385,
+   "position": 10.4
+  },
+  {
+   "keys": [
+    "2026-12-25"
+   ],
+   "clicks": 0,
+   "impressions": 17,
+   "ctr": 0,
+   "position": 10.1
+  },
+  {
+   "keys": [
+    "2026-12-26"
+   ],
+   "clicks": 0,
+   "impressions": 27,
+   "ctr": 0,
+   "position": 13.2
+  },
+  {
+   "keys": [
+    "2026-12-27"
+   ],
+   "clicks": 0,
+   "impressions": 22,
+   "ctr": 0,
+   "position": 8.5
+  },
+  {
+   "keys": [
+    "2026-12-28"
+   ],
+   "clicks": 1,
+   "impressions": 15,
+   "ctr": 0.0667,
+   "position": 10.4
+  },
+  {
+   "keys": [
+    "2026-12-29"
+   ],
+   "clicks": 1,
+   "impressions": 15,
+   "ctr": 0.0667,
+   "position": 6.6
+  },
+  {
+   "keys": [
+    "2026-12-30"
+   ],
+   "clicks": 0,
+   "impressions": 12,
+   "ctr": 0,
+   "position": 9
+  }
+ ],
+ "queries": [
+  {
+   "keys": [
+    "numpre"
+   ],
+   "clicks": 0,
+   "impressions": 4,
+   "ctr": 0,
+   "position": 24.5
+  },
+  {
+   "keys": [
+    "クレーミング"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 8
+  },
+  {
+   "keys": [
+    "ナンバー プレイス 解き方"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 9
+  },
+  {
+   "keys": [
+    "ナンプレ やり方"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 12
+  },
+  {
+   "keys": [
+    "ナンプレ コツ"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 14
+  },
+  {
+   "keys": [
+    "ナンプレ テクニック"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 24.5
+  },
+  {
+   "keys": [
+    "ナンプレ ルール"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 7
+  },
+  {
+   "keys": [
+    "ナンプレ 広告なし"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 11
+  },
+  {
+   "keys": [
+    "ナンプレ 無料 アプリ iphone"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 1
+  },
+  {
+   "keys": [
+    "ナンプレ 無料 初級"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 7
+  },
+  {
+   "keys": [
+    "ナンプレ 無料 広告なし"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 14
+  },
+  {
+   "keys": [
+    "ナンプレ 解き方"
+   ],
+   "clicks": 0,
+   "impressions": 42,
+   "ctr": 0,
+   "position": 10.7
+  },
+  {
+   "keys": [
+    "ナンプレ 難しい 解き方"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 22.5
+  },
+  {
+   "keys": [
+    "ナンプレ 難問 解き方"
+   ],
+   "clicks": 0,
+   "impressions": 4,
+   "ctr": 0,
+   "position": 16.8
+  },
+  {
+   "keys": [
+    "ナンプレxウイング"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 44
+  },
+  {
+   "keys": [
+    "ナンプレやり方"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 6
+  },
+  {
+   "keys": [
+    "ナンプレ無料 広告なし"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 25
+  },
+  {
+   "keys": [
+    "ナンプレ解き方"
+   ],
+   "clicks": 0,
+   "impressions": 4,
+   "ctr": 0,
+   "position": 12.5
+  },
+  {
+   "keys": [
+    "何プレ"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 1
+  },
+  {
+   "keys": [
+    "広告なしナンプレ"
+   ],
+   "clicks": 0,
+   "impressions": 3,
+   "ctr": 0,
+   "position": 9
+  },
+  {
+   "keys": [
+    "広告のないナンプレ"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 11
+  },
+  {
+   "keys": [
+    "数独 アプリ"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 1
+  }
+ ],
+ "pages": [
+  {
+   "keys": [
+    "https://numpre.mconf.jp/daily/2026-12-26/"
+   ],
+   "clicks": 2,
+   "impressions": 9,
+   "ctr": 0.2222,
+   "position": 6
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/"
+   ],
+   "clicks": 1,
+   "impressions": 43,
+   "ctr": 0.0233,
+   "position": 8.1
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/oni/"
+   ],
+   "clicks": 1,
+   "impressions": 7,
+   "ctr": 0.1429,
+   "position": 3
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/about/"
+   ],
+   "clicks": 0,
+   "impressions": 9,
+   "ctr": 0,
+   "position": 10.9
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/daily/"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 7
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/daily/2026-12-20/"
+   ],
+   "clicks": 0,
+   "impressions": 5,
+   "ctr": 0,
+   "position": 5.6
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/daily/2026-12-21/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 5
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/daily/2026-12-22/"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 5
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/daily/2026-12-27/"
+   ],
+   "clicks": 0,
+   "impressions": 6,
+   "ctr": 0,
+   "position": 6
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/daily/2026-12-28/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 11
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/daily/2026-12-29/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 6
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/easy/"
+   ],
+   "clicks": 0,
+   "impressions": 10,
+   "ctr": 0,
+   "position": 10.8
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/hard/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 48
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 79,
+   "ctr": 0,
+   "position": 13.1
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/kaikata/locked-candidates/"
+   ],
+   "clicks": 0,
+   "impressions": 18,
+   "ctr": 0,
+   "position": 8.7
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/kaikata/pairs/"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 7.5
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/kaikata/x-wing/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 44
+  },
+  {
+   "keys": [
+    "https://numpre.mconf.jp/mid/"
+   ],
+   "clicks": 0,
+   "impressions": 10,
+   "ctr": 0,
+   "position": 10.3
+  }
+ ],
+ "queryPage": [
+  {
+   "keys": [
+    "numpre",
+    "https://numpre.mconf.jp/"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 6.5
+  },
+  {
+   "keys": [
+    "numpre",
+    "https://numpre.mconf.jp/easy/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 35
+  },
+  {
+   "keys": [
+    "numpre",
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 50
+  },
+  {
+   "keys": [
+    "クレーミング",
+    "https://numpre.mconf.jp/kaikata/locked-candidates/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 8
+  },
+  {
+   "keys": [
+    "ナンバー プレイス 解き方",
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 9
+  },
+  {
+   "keys": [
+    "ナンプレ やり方",
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 12
+  },
+  {
+   "keys": [
+    "ナンプレ コツ",
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 14
+  },
+  {
+   "keys": [
+    "ナンプレ テクニック",
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 24.5
+  },
+  {
+   "keys": [
+    "ナンプレ ルール",
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 7
+  },
+  {
+   "keys": [
+    "ナンプレ 広告なし",
+    "https://numpre.mconf.jp/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 11
+  },
+  {
+   "keys": [
+    "ナンプレ 無料 アプリ iphone",
+    "https://numpre.mconf.jp/"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 1
+  },
+  {
+   "keys": [
+    "ナンプレ 無料 初級",
+    "https://numpre.mconf.jp/easy/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 7
+  },
+  {
+   "keys": [
+    "ナンプレ 無料 広告なし",
+    "https://numpre.mconf.jp/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 14
+  },
+  {
+   "keys": [
+    "ナンプレ 解き方",
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 42,
+   "ctr": 0,
+   "position": 10.7
+  },
+  {
+   "keys": [
+    "ナンプレ 難しい 解き方",
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 22.5
+  },
+  {
+   "keys": [
+    "ナンプレ 難問 解き方",
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 4,
+   "ctr": 0,
+   "position": 16.8
+  },
+  {
+   "keys": [
+    "ナンプレxウイング",
+    "https://numpre.mconf.jp/kaikata/x-wing/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 44
+  },
+  {
+   "keys": [
+    "ナンプレやり方",
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 6
+  },
+  {
+   "keys": [
+    "ナンプレ無料 広告なし",
+    "https://numpre.mconf.jp/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 25
+  },
+  {
+   "keys": [
+    "ナンプレ解き方",
+    "https://numpre.mconf.jp/kaikata/"
+   ],
+   "clicks": 0,
+   "impressions": 4,
+   "ctr": 0,
+   "position": 12.5
+  },
+  {
+   "keys": [
+    "何プレ",
+    "https://numpre.mconf.jp/"
+   ],
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 1
+  },
+  {
+   "keys": [
+    "広告なしナンプレ",
+    "https://numpre.mconf.jp/"
+   ],
+   "clicks": 0,
+   "impressions": 3,
+   "ctr": 0,
+   "position": 9
+  },
+  {
+   "keys": [
+    "広告のないナンプレ",
+    "https://numpre.mconf.jp/"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 11
+  },
+  {
+   "keys": [
+    "数独 アプリ",
+    "https://numpre.mconf.jp/"
+   ],
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 1
+  }
+ ]
+}
