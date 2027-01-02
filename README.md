@@ -4,7 +4,7 @@
 
 - 問題はブラウザの中で作る。答えがひとつだけになるように空きマスを増やし、人の解き方（シングル → ロックされた候補 → ペア → Xウィング）を当てはめて、要るテクニックで難易度を決める
 - 今日の1問：日付から同じ問題を作る。曜日で難易度が変わる
-- 解き方の記事（`content/kaikata/`）
+- 解き方の記事（`content/how-to-solve/`）
 - PWA：ホーム画面に追加でき、オフラインでも遊べる。記録は localStorage だけ
 
 ## 構成
@@ -13,7 +13,7 @@
 src/sudoku.js      生成・解法・採点（ブラウザとNodeで共用）
 src/app.js         盤面のUI
 src/style.css
-content/kaikata/   解き方の記事（HTML断片＋先頭コメントにJSONのメタ）
+content/how-to-solve/   解き方の記事（HTML断片＋先頭コメントにJSONのメタ）
 public/            そのままコピーする静的ファイル（_headers, sw.js, アイコン）
 build.mjs          dist/ を生成（依存パッケージなし）
 scripts/guard.mjs  広告・外部リソース・SEOの最低限をチェック
