@@ -108,7 +108,7 @@ function hint() {
     const cells = info.pattern ? { key: info.pattern.keys, elim: info.pattern.elim } : { area: info.unit };
     H = { info, stage: 1, cells };
     render();
-    const link = info.page ? { href: `/kaikata/${info.page}/`, text: '解き方を見る' } : null;
+    const link = info.page ? { href: `/how-to-solve/${info.page}/`, text: '解き方を見る' } : null;
     say(info.pattern
       ? `次の一手は「${info.name}」。青いマスの形から、斜線のマスにある ${info.pattern.digits.join('・')} の候補を消せます。すると次の数字が決まります。`
       : `次の一手は「${info.name}」。青い範囲を見てみましょう。`, link);
@@ -137,7 +137,7 @@ function check() {
     const ul = document.createElement('ul');
     for (const x of t) {
       const li = document.createElement('li');
-      if (x.page) { const a = document.createElement('a'); a.href = `/kaikata/${x.page}/`; a.textContent = x.name; li.append(a); }
+      if (x.page) { const a = document.createElement('a'); a.href = `/how-to-solve/${x.page}/`; a.textContent = x.name; li.append(a); }
       else li.textContent = x.name;
       ul.append(li);
     }

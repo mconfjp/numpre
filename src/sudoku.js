@@ -57,8 +57,8 @@ export function solve(g) { const out = []; return countSolutions(g, 1, out) === 
 // ---- 人間の解き方で採点する ----
 // 簡単なテクニックから順に試し、使った中で一番難しいものが難易度になる。
 export const TECHNIQUES = {
-  'hidden-single': { name: '隠れシングル', level: 'easy', page: 'kihon' },
-  'naked-single': { name: '裸のシングル', level: 'easy', page: 'kihon' },
+  'hidden-single': { name: '隠れシングル', level: 'easy', page: 'basics' },
+  'naked-single': { name: '裸のシングル', level: 'easy', page: 'basics' },
   'locked': { name: 'ロックされた候補', level: 'mid', page: 'locked-candidates' },
   'naked-pair': { name: '予約（ネイキッドペア）', level: 'hard', page: 'pairs' },
   'hidden-pair': { name: '隠れペア', level: 'hard', page: 'pairs' },

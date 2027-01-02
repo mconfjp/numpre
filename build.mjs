@@ -40,8 +40,8 @@ function miniBoard(attrs, caption) {
   }).join('');
   return `<figure class="mini"><div class="g" role="img" aria-label="${esc(caption)}">${spans}</div><figcaption>${caption}</figcaption></figure>`;
 }
-const articles = readdirSync('content/kaikata').filter(f => f.endsWith('.html')).map(f => {
-  const src = readFileSync(join('content/kaikata', f), 'utf8');
+const articles = readdirSync('content/how-to-solve').filter(f => f.endsWith('.html')).map(f => {
+  const src = readFileSync(join('content/how-to-solve', f), 'utf8');
   const m = /^<!--\s*(\{[\s\S]*?\})\s*-->/.exec(src);
   if (!m) throw new Error('front matter missing: ' + f);
   const meta = JSON.parse(m[1]);
@@ -50,7 +50,7 @@ const articles = readdirSync('content/kaikata').filter(f => f.endsWith('.html'))
 }).sort((a, b) => a.order - b.order);
 
 // ---- ひな形 ----
-const NAV = [['/', 'あそぶ'], ['/daily/', '今日の1問'], ['/kaikata/', '解き方']];
+const NAV = [['/', 'あそぶ'], ['/daily/', '今日の1問'], ['/how-to-solve/', '解き方']];
 function layout({ path, title, description, body, jsonld = [], noindex = false, ogType = 'website', canonical = path }) {
   const url = SITE + canonical;
   const robots = !INDEX || noindex ? '<meta name="robots" content="noindex">\n' : '';
@@ -80,7 +80,7 @@ ${ld}</head>
 <body>
 <header class="top"><a class="logo" href="/">ナン<span>プレ</span></a><nav class="nav" aria-label="メニュー">${nav}</nav></header>
 ${body}
-<footer><div><a href="/about/">このサイトについて</a><a href="/kaikata/">解き方</a><a href="/daily/">今日の1問</a><span>広告なし・記録は端末の中だけ</span></div></footer>
+<footer><div><a href="/about/">このサイトについて</a><a href="/how-to-solve/">解き方</a><a href="/daily/">今日の1問</a><span>広告なし・記録は端末の中だけ</span></div></footer>
 </body>
 </html>
 `;
@@ -110,7 +110,7 @@ ${nav}
 <div id="win" role="dialog" aria-modal="true" aria-labelledby="wt" hidden><div><h2 id="wt">クリア！</h2><p id="wmsg"></p><p id="wrec"></p><div id="wtech"></div><div class="wbtn"><button id="share" class="sub">結果をコピー</button><button id="again">${puzzle ? '閉じる' : '次の問題へ'}</button></div></div></div>
 <script type="module" src="/app.js"></script>`;
 }
-const techList = ids => ids.map(id => TECHNIQUES[id]).map(t => t.page ? `<a href="/kaikata/${t.page}/">${t.name}</a>` : t.name).join('、');
+const techList = ids => ids.map(id => TECHNIQUES[id]).map(t => t.page ? `<a href="/how-to-solve/${t.page}/">${t.name}</a>` : t.name).join('、');
 const LEVEL_INFO = {
   easy: { t: 'かんたん（初級）', d: '隠れシングルと裸のシングルだけで最後まで解ける問題。ナンプレが初めての人や、肩慣らしに。', tech: ['hidden-single', 'naked-single'] },
   mid: { t: 'ふつう（中級）', d: 'シングルに加えて「ロックされた候補」で候補を消す場面が出てくる問題。メモを使い始めると楽しくなる難しさ。', tech: ['hidden-single', 'naked-single', 'locked'] },
@@ -143,7 +143,7 @@ write('/', layout({
 <h2>難易度を選ぶ</h2>
 ${cardList(LEVELS.map(l => [`/${l}/`, LEVEL_INFO[l].t, LEVEL_INFO[l].d]))}
 <h2>解き方を覚える</h2>
-${cardList(articles.map(a => [`/kaikata/${a.slug}/`, a.title, a.description]))}
+${cardList(articles.map(a => [`/how-to-solve/${a.slug}/`, a.title, a.description]))}
 <p class="meta">ホーム画面に追加すると、アプリのように開けてオフラインでも遊べます。</p>
 </section>`,
 }));
@@ -194,26 +194,26 @@ write('/daily/', layout({
 }));
 
 // 解き方
-write('/kaikata/', layout({
-  path: '/kaikata/', title: 'ナンプレの解き方｜初級から上級テクニックまで図解',
+write('/how-to-solve/', layout({
+  path: '/how-to-solve/', title: 'ナンプレの解き方｜初級から上級テクニックまで図解',
   description: 'ナンプレ（数独）の解き方を、基本のシングルからロックされた候補、予約（ペア）、Xウィングまで図で解説。各テクニックが要る問題もすぐ遊べます。',
-  jsonld: [crumbs([['ナンプレ', '/'], ['解き方', '/kaikata/']])],
+  jsonld: [crumbs([['ナンプレ', '/'], ['解き方', '/how-to-solve/']])],
   body: `<main class="prose"><h1>ナンプレの解き方</h1>
 <p class="lead">やさしい順に並べています。上から読めば、鬼レベルの入口まで行けます。</p>
-${cardList(articles.map(a => [`/kaikata/${a.slug}/`, a.title, a.description]))}</main>`,
+${cardList(articles.map(a => [`/how-to-solve/${a.slug}/`, a.title, a.description]))}</main>`,
 }));
 articles.forEach((a, i) => {
   const prev = articles[i - 1], next = articles[i + 1];
-  write(`/kaikata/${a.slug}/`, layout({
-    path: `/kaikata/${a.slug}/`, title: `${a.title}｜ナンプレの解き方`, description: a.description, ogType: 'article',
+  write(`/how-to-solve/${a.slug}/`, layout({
+    path: `/how-to-solve/${a.slug}/`, title: `${a.title}｜ナンプレの解き方`, description: a.description, ogType: 'article',
     jsonld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, datePublished: a.date, dateModified: a.updated || a.date, inLanguage: 'ja', author: { '@type': 'Person', name: 'mconfjp' } },
-      crumbs([['ナンプレ', '/'], ['解き方', '/kaikata/'], [a.title, `/kaikata/${a.slug}/`]])],
-    body: `<main class="prose"><p class="meta"><a href="/kaikata/">解き方</a> › ${esc(a.level ? LEVEL_NAMES[a.level] + '向け' : '')}</p>
+      crumbs([['ナンプレ', '/'], ['解き方', '/how-to-solve/'], [a.title, `/how-to-solve/${a.slug}/`]])],
+    body: `<main class="prose"><p class="meta"><a href="/how-to-solve/">解き方</a> › ${esc(a.level ? LEVEL_NAMES[a.level] + '向け' : '')}</p>
 <h1>${esc(a.title)}</h1>
 ${a.body}
 <h2>練習する</h2>
 <p>${a.level ? `<a href="/${a.level}/">${LEVEL_INFO[a.level].t}の問題</a>で、このテクニックが出てきます。` : ''}<a href="/daily/">今日の1問</a>もどうぞ。</p>
-<nav class="pager" aria-label="前後の記事">${prev ? `<a href="/kaikata/${prev.slug}/">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="/kaikata/${next.slug}/">${esc(next.title)} →</a>` : '<span></span>'}</nav>
+<nav class="pager" aria-label="前後の記事">${prev ? `<a href="/how-to-solve/${prev.slug}/">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="/how-to-solve/${next.slug}/">${esc(next.title)} →</a>` : '<span></span>'}</nav>
 </main>`,
   }), { lastmod: a.updated || a.date });
 });

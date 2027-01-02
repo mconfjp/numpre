@@ -1,0 +1,5 @@
+# 2027-01-02 解き方の URL を英語に変更（/kaikata/ → /how-to-solve/、kihon → basics）。検索の評価を引き継ぐため 301
+/kaikata /how-to-solve/ 301
+/kaikata/kihon /how-to-solve/basics/ 301
+/kaikata/kihon/ /how-to-solve/basics/ 301
+/kaikata/* /how-to-solve/:splat 301

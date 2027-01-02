@@ -20,7 +20,7 @@ jobs:
         run: |
           echo "| ページ | 性能 | アクセシビリティ | ベストプラクティス | SEO | LCP | TBT |" > lh.md
           echo "|---|---|---|---|---|---|---|" >> lh.md
-          for p in / /hard/ /daily/ /kaikata/kihon/; do
+          for p in / /hard/ /daily/ /how-to-solve/basics/; do
             npx --yes lighthouse@12 "http://localhost:8080$p" --chrome-flags="--headless=new --no-sandbox" \
               --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=lh.json --quiet || continue
             node -e '
